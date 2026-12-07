@@ -129,3 +129,41 @@ export function nowFile(text, date) {
   const p = istParts(date);
   return `---\nupdated: ${p.y}-${p.m}-${p.d}\n---\n${text.trim()}\n`;
 }
+
+// "/date 14 Mar 2025 rest…": the date (and optional HH:MM, IST) at the start of `text`.
+// Accepts 14 Mar 2025, 14 March 2025, 14/03/2025, 14.03.2025 and 2025-03-14.
+// Without a time it keeps the time of day from `now`, so posts on that day stay in sending order.
+// Returns { date, rest } or null.
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+export function parseBackdate(text, now = new Date()) {
+  const m = text.match(/^\s*(?:(\d{4})-(\d{1,2})-(\d{1,2})|(\d{1,2})(?:\s+|[/.-])([a-z]{3,9}|\d{1,2})(?:\s+|[/.-]),?\s*(\d{4}))(?:(?:\s+|T|,\s*)(\d{1,2})[:.](\d{2}))?(?=\s|$)/i);
+  if (!m) return null;
+  let [, Y, Mo, D] = m;
+  if (!Y) {
+    [Y, D] = [m[6], m[4]];
+    Mo = /^\d+$/.test(m[5]) ? m[5] : String(MONTHS.indexOf(m[5].slice(0, 3).toLowerCase()) + 1);
+  }
+  const t = istParts(now);
+  const pad = (n) => String(n).padStart(2, '0');
+  const [H, Mi, S] = m[7] ? [pad(m[7]), m[8], '00'] : [t.H, t.M, t.S];
+  const iso = `${Y}-${pad(Mo)}-${pad(D)}T${H}:${Mi}:${S}+05:30`;
+  const date = new Date(iso);
+  if (isNaN(date) || isoIST(date) !== iso) return null; // 31 Feb, month 13, 25:00 ...
+  return { date, rest: text.slice(m[0].length).trim() };
+}
+
+// Replace a post's body, keeping its front matter (used to add a caption after the photo).
+export function setBody(content, body) {
+  const [, fm] = content.match(/^---\n([\s\S]*?)\n---\n?/);
+  return `---\n${fm}\n---\n${body.trim() ? body.trim() + '\n' : ''}`;
+}
+
+// Front matter and body of a post file, enough to decide whether it still wants a caption.
+export function postInfo(content) {
+  const [, fm = '', body = ''] = content.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/) ?? [];
+  return { hasTitle: /^title:/m.test(fm), hasImages: /^images:/m.test(fm), body: body.trim() };
+}
+
+export function shortDate(date) {
+  return date.toLocaleDateString('en-GB', { timeZone: TZ, day: 'numeric', month: 'short', year: 'numeric' });
+}

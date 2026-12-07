@@ -47,6 +47,12 @@ export class GitHub {
     return Array.isArray(r) ? r.map((e) => e.name) : [];
   }
 
+  // Latest commits on the branch that touched `path`, newest first.
+  async commits(path, n = 20) {
+    const r = await this.api(`/commits?sha=${this.branch}&path=${encodePath(path)}&per_page=${n}`);
+    return (r ?? []).map((c) => ({ sha: c.sha, message: c.commit.message, date: Date.parse(c.commit.committer?.date ?? c.commit.author?.date) }));
+  }
+
   // `plan(ctx)` returns { message, files } where files are
   // { path, content } (text), { path, sha } (pre-uploaded blob) or { path, delete: true }.
   // It is re-run on conflict so it can re-read the latest state.

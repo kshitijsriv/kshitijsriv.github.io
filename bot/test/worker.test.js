@@ -35,25 +35,32 @@ function fakes() {
       const sha = 'tree' + n++; trees[sha] = files; return json({ sha });
     }
     if (p === '/git/commits' && method === 'POST') {
-      const sha = 'c' + ++n; commits[sha] = { files: trees[body.tree], parent: body.parents[0] }; return json({ sha });
+      const sha = 'c' + ++n; commits[sha] = { files: trees[body.tree], parent: body.parents[0], message: body.message, date: new Date(Date.now()).toISOString() }; return json({ sha });
     }
     if (p === '/git/refs/heads/master') {
       if (commits[body.sha].parent !== head) return json({ message: 'not fast forward' }, 422);
       head = body.sha; return json({});
     }
+    if (p.startsWith('/commits?')) {
+      const out = [];
+      for (let c = head; commits[c]?.message; c = commits[c].parent) {
+        out.push({ sha: c, commit: { message: commits[c].message, committer: { date: commits[c].date } } });
+      }
+      return json(out);
+    }
     const [, path, ref] = p.match(/^\/contents\/(.*)\?ref=(.*)$/) ?? [];
     if (path) {
-      const files = commits[ref].files;
+      const files = commits[ref === 'master' ? head : ref].files;
       if (files[path] !== undefined) return json({ content: b64(files[path]) });
       const names = Object.keys(files).filter((f) => f.startsWith(path + '/')).map((f) => ({ name: f.slice(path.length + 1) }));
       return names.length ? json(names) : json({}, 404);
     }
     throw new Error('unexpected ' + method + ' ' + url);
   };
-  return { files: () => commits[head].files, sent };
+  return { files: () => commits[head].files, sent, posts: () => Object.keys(commits[head].files).filter((k) => k.startsWith('content/posts/')) };
 }
 
-const env = { TELEGRAM_TOKEN: 't', WEBHOOK_SECRET: 's', GITHUB_TOKEN: 'g', GITHUB_REPO: 'o/r', GITHUB_BRANCH: 'master', OWNER_ID: '42', SITE_URL: 'https://ksriv.in' };
+const env = { TELEGRAM_TOKEN: 't', WEBHOOK_SECRET: 's', GITHUB_TOKEN: 'g', GITHUB_REPO: 'o/r', GITHUB_BRANCH: 'master', OWNER_ID: '42', SITE_URL: 'https://ksriv.in', ALBUM_WAIT_MS: '30' };
 
 async function send(message, from = 42) {
   const waits = [];
@@ -102,4 +109,66 @@ test('note, album, now, undo, stranger', async () => {
 
   await send({ document: { file_id: 'd', mime_type: 'application/pdf' } });
   assert.match(f.sent.at(-1), /can't post/);
+});
+
+test('caption after a photo, backdated posts, undo of a backdated post', async () => {
+  const f = fakes();
+
+  await send({ photo: [{ file_id: 'p' }] });
+  assert.match(f.sent.at(-1), /Caption\?/);
+  await send({ text: 'Sunset over the Yamuna' });
+  assert.match(f.sent.at(-1), /Added the caption/);
+  assert.equal(f.posts().length, 1);
+  assert.match(f.files()[f.posts()[0]], /images:[\s\S]*---\nSunset over the Yamuna\n$/);
+
+  // Once it has a caption, the next text is its own note.
+  await send({ text: 'unrelated thought' });
+  assert.equal(f.posts().length, 2);
+
+  // A photo with a caption doesn't ask.
+  await send({ photo: [{ file_id: 'q' }], caption: 'Lodhi' });
+  assert.doesNotMatch(f.sent.at(-1), /Caption\?/);
+
+  // Too late: after the window a text is a new note.
+  await send({ photo: [{ file_id: 'r' }] });
+  const n = f.posts().length;
+  const realNow = Date.now;
+  Date.now = () => realNow() + 10 * 60 * 1000;
+  try { await send({ text: 'later note' }); } finally { Date.now = realNow; }
+  assert.equal(f.posts().length, n + 1);
+
+  // ...but replying to the bot's message still works.
+  const photoPost = f.posts().find((p) => p.includes('photo') && !/---\n\S/.test(f.files()[p].split('---').slice(-1)[0]) && !f.files()[p].includes('Sunset') && !f.files()[p].includes('Lodhi'));
+  const id = photoPost.replace('content/posts/', '').replace('.md', '');
+  await send({ text: 'Late caption', reply_to_message: { from: { is_bot: true }, text: `Posted. Live in about a minute:\nhttps://ksriv.in/p/${id}/` } });
+  assert.match(f.files()[photoPost], /Late caption/);
+
+  // An album without a caption asks once, after the album has arrived.
+  const asked = f.sent.filter((t) => /Caption\?/.test(t)).length;
+  await Promise.all([
+    send({ media_group_id: '13800000000000002', photo: [{ file_id: 'a' }] }),
+    send({ media_group_id: '13800000000000002', photo: [{ file_id: 'b' }] }),
+  ]);
+  assert.equal(f.sent.filter((t) => /Caption\?/.test(t)).length, asked + 1);
+
+  // Backdated.
+  await send({ text: '/date 14 Mar 2025 Holi at home' });
+  assert.match(f.sent.at(-1), /Dated 14 Mar 2025/);
+  const holi = f.posts().find((p) => p.includes('holi'));
+  assert.match(holi, /content\/posts\/2025-03-14-170005-holi-at-home\.md/);
+  assert.match(f.files()[holi], /date: 2025-03-14T17:00:05\+05:30\n---\nHoli at home\n/);
+
+  await send({ photo: [{ file_id: 'h' }], caption: '/date 2025-03-15 18:30 Colours' });
+  const colours = f.posts().find((p) => p.includes('2025-03-15-183000'));
+  assert.ok(colours, f.posts().join());
+  assert.match(f.files()[colours], /images:\n  - \/media\/2025\/03\//);
+
+  await send({ text: '/date someday' });
+  assert.match(f.sent.at(-1), /^Usage: \/date/);
+
+  // /undo removes the backdated photo just sent, not the newest-dated file.
+  const count = f.posts().length;
+  await send({ text: '/undo' });
+  assert.equal(f.posts().length, count - 1);
+  assert.ok(!f.posts().includes(colours));
 });

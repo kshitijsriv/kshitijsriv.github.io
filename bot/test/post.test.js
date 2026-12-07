@@ -81,3 +81,17 @@ test('slugify', () => {
 test('now file', () => {
   assert.equal(nowFile(' reading Seeing Like a State ', date), '---\nupdated: 2026-12-07\n---\nreading Seeing Like a State\n');
 });
+
+import { parseBackdate } from '../src/post.js';
+test('parseBackdate', () => {
+  const now = new Date('2026-12-07T11:30:05Z'); // 17:00:05 IST
+  const iso = (t) => { const r = parseBackdate(t, now); return r && [r.date.toISOString(), r.rest]; };
+  assert.deepEqual(iso('14 Mar 2025 hello'), ['2025-03-14T11:30:05.000Z', 'hello']);
+  assert.deepEqual(iso('14 March 2025'), ['2025-03-14T11:30:05.000Z', '']);
+  assert.deepEqual(iso('2025-03-14 18:30 tea'), ['2025-03-14T13:00:00.000Z', 'tea']);
+  assert.deepEqual(iso('14/03/2025 x'), ['2025-03-14T11:30:05.000Z', 'x']);
+  assert.deepEqual(iso('1.1.2024'), ['2024-01-01T11:30:05.000Z', '']);
+  assert.equal(parseBackdate('31 Feb 2025', now), null);
+  assert.equal(parseBackdate('tomorrow', now), null);
+  assert.equal(parseBackdate('14 Foo 2025', now), null);
+});
