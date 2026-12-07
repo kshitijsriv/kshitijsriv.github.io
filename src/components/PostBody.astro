@@ -1,0 +1,19 @@
+---
+import { render } from 'astro:content';
+import type { Post } from '../lib/posts';
+interface Props { post: Post; linkImages?: boolean }
+const { post, linkImages = false } = Astro.props;
+const { Content } = await render(post);
+const imgs = post.data.images;
+const href = `/p/${post.id}/`;
+const host = post.data.link ? new URL(post.data.link).host.replace(/^www\./, '') : '';
+---
+{imgs.length > 0 && (
+  <div class:list={['images', `n${Math.min(imgs.length, 4)}`]}>
+    {imgs.map((src) => linkImages
+      ? <a href={href}><img src={src} alt="" loading="lazy" decoding="async" /></a>
+      : <a href={src}><img src={src} alt="" loading="lazy" decoding="async" /></a>)}
+  </div>
+)}
+<div class="body prose"><Content /></div>
+{post.data.link && <a class="linkcard" href={post.data.link}>↗ {host}{new URL(post.data.link).pathname.replace(/\/$/, '')}</a>}

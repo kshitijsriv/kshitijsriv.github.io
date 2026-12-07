@@ -1,0 +1,44 @@
+---
+import '../styles/global.css';
+interface Props { title?: string; description?: string; image?: string }
+const { title, description = 'Kshitij Srivastava: PhD researcher at IIIT Delhi working on machine learning for public transit. Notes, photos and writing.', image } = Astro.props;
+const fullTitle = title ? `${title} · Kshitij Srivastava` : 'Kshitij Srivastava';
+const path = Astro.url.pathname;
+const nav = [
+  { href: '/writing/', label: 'writing' },
+  { href: '/photos/', label: 'photos' },
+  { href: '/about/', label: 'about' },
+];
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="icon" href="/favicon.ico" />
+  <link rel="alternate" type="application/rss+xml" title="Kshitij Srivastava" href="/rss.xml" />
+  <link rel="canonical" href={new URL(path, Astro.site)} />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  {image && <meta property="og:image" content={new URL(image, Astro.site)} />}
+</head>
+<body>
+  <header class="site">
+    <a href="/" class:list={['name', { here: path === '/' }]}>Kshitij Srivastava</a>
+    <nav>
+      {nav.map((n) => <a href={n.href} class:list={{ here: path.startsWith(n.href) }}>{n.label}</a>)}
+    </nav>
+  </header>
+  <main>
+    <slot />
+  </main>
+  <footer class="site">
+    <a href="/rss.xml">rss</a>
+    <a href="https://github.com/kshitijsriv">github</a>
+    <a href="https://scholar.google.com/citations?user=uSMcjq4AAAAJ">scholar</a>
+    <a href="mailto:kshitij@ksriv.in">email</a>
+  </footer>
+</body>
+</html>

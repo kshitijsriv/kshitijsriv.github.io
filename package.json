@@ -1,19 +1,14 @@
 {
-  "name": "kshitij-srivastava-website",
-  "version": "1.0.0",
-  "description": "Personal website for Kshitij Srivastava",
-  "main": "server.js",
+  "name": "ksriv.in",
+  "private": true,
+  "type": "module",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node server.js"
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
   },
-  "keywords": [
-    "personal-website",
-    "portfolio",
-    "html",
-    "css",
-    "javascript"
-  ],
-  "author": "Kshitij Srivastava",
-  "license": "MIT"
+  "dependencies": {
+    "@astrojs/rss": "^4.0.20",
+    "astro": "^7.4.1"
+  }
 }

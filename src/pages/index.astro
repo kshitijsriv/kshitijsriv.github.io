@@ -1,0 +1,26 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Stream from '../components/Stream.astro';
+import { getPosts, shortDate } from '../lib/posts';
+const posts = await getPosts();
+const [now] = await getCollection('now');
+const Now = now ? (await render(now)).Content : null;
+---
+<Base>
+  <section class="intro">
+    <p>I'm a PhD student at IIIT Delhi, working on machine learning for public transit: real-time bus data, GTFS, and making models trained on one city's buses work in another's. I also build data systems for transit at Chartr, and small tools for myself.</p>
+    <p class="muted">This is where I write things down, post photos, and keep track of what I'm up to.</p>
+    {Now && (
+      <div class="now">
+        <span class="label">now</span>
+        <div><Now /> <span class="mono muted">({shortDate(now.data.updated)})</span></div>
+      </div>
+    )}
+  </section>
+  <Stream posts={posts} />
+</Base>
+
+<style>
+  .now :global(p) { display: inline; margin: 0; }
+</style>

@@ -1,132 +1,61 @@
-# Personal Website - Kshitij Srivastava
+# ksriv.in
 
-This is a clean, minimal personal website for Kshitij Srivastava, showcasing his work as a Data Engineer and PhD student at IIIT Delhi.
+A small site that's easy to post to. Astro builds it, GitHub Pages hosts it, and a Telegram bot writes to it.
 
-## Features
+## Posting
 
-- Responsive design with mobile support
-- Dark/light mode toggle with system preference detection
-- Blog section with modal-based article viewing
-- Photo gallery with hover effects
-- SEO optimized with meta tags
-- Clean, minimal aesthetic with smooth animations
+**From your phone:** message the Telegram bot.
 
-## Structure
+| send | becomes |
+|---|---|
+| any text | a note |
+| photo(s), optional caption | a photo post (albums become one post) |
+| first line `# Title` | a piece of writing (listed under /writing) |
+| a URL on its own line | the post's link |
+| `/now reading X` | the "now" line on the homepage |
+| `/draft …` | saved, not shown |
+| `/undo` | deletes the latest post |
 
-```bash
-├── index.html                 # Main site (Tailwind CDN, dark mode pre-init)
-├── admin.html                 # Admin dashboard (Firebase Auth + Firestore CRUD)
-├── cv_kshitij_srivastava.pdf  # CV document
-├── .nojekyll                  # Ensures GitHub Pages serves as-is
-├── css/
-│   └── styles.css             # Custom CSS styles
-├── js/
-│   ├── main.js                # Site logic (Firestore loading with mock fallback)
-│   ├── admin.js               # Admin dashboard logic
-│   ├── firebase-config.sample.js # Template Firebase config
-│   └── firebase-config.js     # Your Firebase config (by default disabled)
-├── server.js                  # Local dev static server (Node)
-├── package.json               # Project scripts (npm start)
-└── README.md                  # This file
+Share from Apple Notes, or forward from WhatsApp, straight to the bot.
+
+**From the laptop:** add a file to `content/posts/` and push.
+
+```md
+---
+date: 2026-12-07T17:00:00+05:30
+title: Optional title          # makes it "writing"
+images: [/media/2026/12/x.jpg] # files in public/media
+link: https://example.com      # optional
+draft: true                    # optional
+---
+Markdown body.
 ```
 
-## How to Use
+Each push to `master` deploys in about a minute (`.github/workflows/deploy.yml`).
 
-1. Open `index.html` in a web browser to view the website
-2. Toggle dark/light mode using the icon in the top right corner
-3. Navigate using the menu or by scrolling
-4. Click on blog posts to read full articles in a modal
-5. Hover over gallery images to see descriptions
-6. Admin: open `admin.html` (requires Firebase setup below)
+## Local
 
-## Customization
-
-To update content:
-
-- Modify the `mockBlogPosts` and `mockPhotos` arrays in `js/main.js`
-- Replace placeholder images with actual images
-- Update the CV by replacing `cv_kshitij_srivastava.pdf`
-
-## Technologies Used
-
-- HTML5
-- Tailwind CSS (via CDN)
-- JavaScript (ES6+)
-- Showdown.js for Markdown rendering
-- Firebase (optional): Auth + Firestore
-
-## Local Development
-
-Run a simple static server for local testing:
-
-```bash
-npm start
-# or
-node server.js
+```sh
+npm install
+npm run dev     # http://localhost:4321 (drafts are shown in dev)
 ```
 
-Visit <http://localhost:3000>
+## The bot (`bot/`)
 
-## Deployment (GitHub Pages)
+A Cloudflare Worker. Telegram calls it; it commits to this repo through the GitHub API.
 
-Project Pages deployment:
-
-1. Commit and push this project to a GitHub repository
-2. In GitHub → Settings → Pages:
-   - Source: Deploy from a branch
-   - Branch: `main` (or default), Folder: `/root`
-3. Save. GitHub Pages will publish your site at `https://<username>.github.io/<repo>`
-
-Notes:
-
-- `.nojekyll` is included so files are served without Jekyll processing
-- `server.js` is only for local dev; GitHub Pages will serve static files from the repo
-- For a custom domain, add it in Pages settings and create a DNS CNAME
-
-## Firebase Setup (Admin + Live Content)
-
-Optional: Enable the admin dashboard and load content from Firestore instead of mock data.
-
-1. Create a Firebase project at <https://console.firebase.google.com/>
-1. Enable Authentication → Sign-in method → Google
-1. Enable Firestore Database
-1. Copy `js/firebase-config.sample.js` → `js/firebase-config.js` and fill your config, then set:
-
-```js
-firebase.initializeApp(firebaseConfig);
-window.FIREBASE_ENABLED = true;
-// Optional: restrict admin access to specific emails
-window.ALLOWED_ADMINS = ["you@example.com"];
+```sh
+cd bot
+npm test
+npx wrangler login
+npx wrangler secret put TELEGRAM_TOKEN   # from @BotFather
+npx wrangler secret put WEBHOOK_SECRET   # any random string
+npx wrangler secret put GITHUB_TOKEN     # fine-grained, this repo, Contents: read & write
+npx wrangler deploy
+curl "https://api.telegram.org/bot<TOKEN>/setWebhook" \
+  -d url=https://ksriv-bot.<you>.workers.dev/telegram \
+  -d secret_token=<WEBHOOK_SECRET> \
+  -d 'allowed_updates=["message","edited_message"]'
 ```
 
-1. Security rules (example): allow reads publicly but restrict writes to your admin emails
-
-```text
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    function isAdmin() {
-      return request.auth != null && request.auth.token.email in [
-        "you@example.com"
-      ];
-    }
-
-    match /posts/{docId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    match /photos/{docId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-  }
-}
-```
-
-1. Content model:
-
-- `posts` documents: `{ title, date (YYYY-MM-DD), excerpt, markdownContent, createdAt }`
-- `photos` documents: `{ src, description, createdAt }`
-
-1. Use `admin.html` to add/edit content. The public site (`index.html`) will attempt to load from Firestore; if Firebase is disabled or fails, it falls back to mock content in `js/main.js`.
+Then send the bot `/id`, put the number in `OWNER_ID` in `bot/wrangler.toml`, and `npx wrangler deploy` again. Only that account can post.

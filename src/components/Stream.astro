@@ -1,0 +1,30 @@
+---
+import PostBody from './PostBody.astro';
+import { groupByDay, kind, timeLabel, url, excerpt, type Post } from '../lib/posts';
+interface Props { posts: Post[] }
+const groups = groupByDay(Astro.props.posts);
+---
+{groups.length === 0 ? <p class="empty">Nothing here yet.</p> : (
+  <ol class="route">
+    {groups.map((g) => (
+      <li class="stop">
+        <time datetime={g.key}>{g.label}</time>
+        {g.posts.map((p) => (
+          <div class="post">
+            {kind(p) === 'writing' ? (
+              <>
+                <h3><a href={url(p)}>{p.data.title}</a></h3>
+                <p class="ex">{excerpt(p)}</p>
+              </>
+            ) : (
+              <PostBody post={p} linkImages />
+            )}
+            <div class="meta mono">
+              <a href={url(p)}>{timeLabel(p.data.date)}</a>{p.data.draft && ' · draft'}
+            </div>
+          </div>
+        ))}
+      </li>
+    ))}
+  </ol>
+)}

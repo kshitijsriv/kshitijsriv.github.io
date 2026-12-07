@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+const pubs = [
+  { when: '2022', title: 'Lessons in Building an Open Transit Data Platform for Delhi, India', where: 'TRB Annual Meeting', href: 'https://trid.trb.org/view/1996300' },
+  { when: '2021', title: 'Contactless E-ticketing in Public Transport Buses', where: 'COMSNETS', href: 'https://ieeexplore.ieee.org/abstract/document/9352918' },
+  { when: '2020', title: 'Applications of Open Transit Data', where: "Master's thesis, IIIT Delhi", href: 'https://repository.iiitd.edu.in/xmlui/handle/123456789/857' },
+];
+const projects = [
+  { title: 'Open Transit Data, Delhi', what: "Real-time and static data for Delhi's 7,000+ buses, open to anyone building on it.", href: 'https://otd.delhi.gov.in' },
+  { title: 'Open EV, Delhi', what: 'Public database of 2,500+ EV charging points in Delhi.', href: 'https://ev.delhi.gov.in/openev/' },
+  { title: 'biennale-map', what: "Unofficial map of India Biennale '26 events in Delhi.", href: 'https://ksriv.in/biennale-map/' },
+  { title: 'StretchTimer', what: 'Drag down from the macOS menu bar to set a timer.', href: 'https://github.com/kshitijsriv/StretchTimer' },
+  { title: 'SpotifastLyrics', what: 'Synced lyrics in the macOS menu bar.', href: 'https://github.com/kshitijsriv/SpotifastLyrics' },
+  { title: 'quill', what: "Annotate PDFs locally in Firefox's PDF viewer, saved back into the file.", href: 'https://github.com/kshitijsriv/quill' },
+  { title: 'GTFS workshop', what: 'Material from a public transit data workshop at the Centre for Sustainable Mobility.', href: 'https://github.com/kshitijsriv/csm-gtfs-workshop' },
+];
+---
+<Base title="About">
+  <img class="me" src="/images/profile.jpg" alt="Kshitij Srivastava" width="96" height="96" />
+  <div class="prose">
+    <p>I'm Kshitij. I'm doing a PhD at IIIT Delhi, advised by Pravesh Biyani, on machine learning for public transit. Right now that mostly means real-time bus data and transfer learning between bus networks.</p>
+    <p>Before and alongside that, I've spent years on Delhi's transit data: I'm a founding engineer at Chartr, whose apps serve millions of daily commuters, and tech lead for data at the Centre for Sustainable Mobility, which runs Delhi's Open Transit Data platform.</p>
+    <p>I live in New Delhi. Write to me at <a href="mailto:kshitij@ksriv.in">kshitij@ksriv.in</a>, or find me on <a href="https://github.com/kshitijsriv">GitHub</a>, <a href="https://scholar.google.com/citations?user=uSMcjq4AAAAJ">Google Scholar</a> and <a href="https://linkedin.com/in/kshitij-data">LinkedIn</a>. There's a <a href="/cv_kshitij_srivastava.pdf">CV</a> too.</p>
+  </div>
+
+  <h2 class="label">publications</h2>
+  <ul class="list">
+    {pubs.map((p) => <li><span class="when">{p.when}</span><span><a href={p.href}>{p.title}</a><span class="what">{p.where}</span></span></li>)}
+  </ul>
+
+  <h2 class="label">things I've made</h2>
+  <ul class="list plain">
+    {projects.map((p) => <li><span><a href={p.href}>{p.title}</a><span class="what">{p.what}</span></span></li>)}
+  </ul>
+</Base>
+
+<style>
+  .me { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; margin-bottom: 1.5rem; }
+  .prose p:first-child { margin-top: 0; }
+</style>
