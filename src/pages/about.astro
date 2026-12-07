@@ -3,6 +3,9 @@ import Base from '../layouts/Base.astro';
 import { getProjects } from '../lib/projects';
 const projects = await getProjects();
 const pubs = [
+  { when: '2027', title: 'Partial Driving Restrictions in Delhi: Traffic-Removal and Transit-Retention Thresholds', where: 'TRB 106th Annual Meeting, Washington, DC. Poster; recommended to the TRR Editorial Board (under review)' },
+  { when: '2026', title: 'Making Informal Shared Mobility Count: An Open Dataset for First and Last-Mile Transit Integration', where: 'TRB 105th Annual Meeting, Washington, DC. Paper and poster; recommended to the TRR Editorial Board' },
+  { when: '2025', title: 'The Road Less Congested: A Policy-Driven Approach to Alleviating Congestion Through Last-Mile and Public Transit Integration', where: 'CASPT and TransitData 2025, Kyoto. Paper and poster' },
   { when: '2022', title: 'Lessons in Building an Open Transit Data Platform for Delhi, India', where: 'TRB Annual Meeting', href: 'https://trid.trb.org/view/1996300' },
   { when: '2021', title: 'Contactless E-ticketing in Public Transport Buses', where: 'COMSNETS', href: 'https://ieeexplore.ieee.org/abstract/document/9352918' },
   { when: '2020', title: 'Applications of Open Transit Data', where: "Master's thesis, IIIT Delhi", href: 'https://repository.iiitd.edu.in/xmlui/handle/123456789/857' },
@@ -12,7 +15,7 @@ const pubs = [
   <section class="g row">
     <h2 class="d">About</h2>
     <div class="c">
-      <p>I'm Kshitij Srivastava, a joint PhD student at IIIT Delhi and the Queensland University of Technology (QUT). Before the PhD I spent several years building transit data systems in Delhi.</p>
+      <p>I'm Kshitij Srivastava, a joint PhD student at IIIT Delhi and the Queensland University of Technology (QUT). My research is on how bus networks behave when they're only sparsely observed. Before the PhD I spent several years building transit data systems in Delhi.</p>
       <p><a href="mailto:kshitijsriv95@gmail.com">Email</a> · <a href="https://github.com/kshitijsriv">GitHub</a> · <a href="https://scholar.google.com/citations?user=uSMcjq4AAAAJ">Scholar</a> · <a href="https://linkedin.com/in/kshitij-data">LinkedIn</a> · <a href="/cv_kshitij_srivastava.pdf">CV</a></p>
     </div>
   </section>
@@ -34,7 +37,7 @@ const pubs = [
   {pubs.map((p, i) => (
     <div class:list={['g row', { same: i > 0 }]}>
       <h2 class="d">{i === 0 ? 'Publications' : ''}</h2>
-      <div class="c"><a href={p.href}>{p.title}</a><br /><span class="soft">{p.where}</span></div>
+      <div class="c">{p.href ? <a href={p.href}>{p.title}</a> : p.title}<br /><span class="soft">{p.where}</span></div>
       <span class="k">{p.when}</span>
     </div>
   ))}
