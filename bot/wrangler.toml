@@ -6,7 +6,7 @@ compatibility_date = "2026-12-01"
 GITHUB_REPO = "kshitijsriv/kshitijsriv.github.io"
 GITHUB_BRANCH = "master"
 SITE_URL = "https://ksriv.in"
-OWNER_ID = "" # your Telegram user id; send the bot /id to get it
+OWNER_ID = "635777465"
 
 # Secrets, set with `npx wrangler secret put NAME`:
 #   TELEGRAM_TOKEN  from @BotFather

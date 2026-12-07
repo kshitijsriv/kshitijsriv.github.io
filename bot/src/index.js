@@ -25,6 +25,25 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (request.method === 'GET' && url.pathname === '/') return new Response('ok');
+    // One-time: point Telegram at this worker. Uses the stored token, so it never leaves Cloudflare.
+    if (request.method === 'POST' && url.pathname === '/setup') {
+      if (request.headers.get('x-setup-key') !== env.WEBHOOK_SECRET) return new Response('forbidden', { status: 403 });
+      const call = (m, body) => fetch(`https://api.telegram.org/bot${env.TELEGRAM_TOKEN}/${m}`, {
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body ?? {}),
+      }).then((r) => r.json());
+      const me = await call('getMe');
+      const hook = await call('setWebhook', {
+        url: `${url.origin}/telegram`, secret_token: env.WEBHOOK_SECRET,
+        allowed_updates: ['message', 'edited_message'], drop_pending_updates: true,
+      });
+      await call('setMyCommands', { commands: [
+        { command: 'now', description: 'update the "now" line' },
+        { command: 'draft', description: 'save without publishing' },
+        { command: 'undo', description: 'delete the latest post' },
+        { command: 'help', description: 'how this works' },
+      ] });
+      return Response.json({ bot: me.result?.username, webhook: hook });
+    }
     if (request.method !== 'POST' || url.pathname !== '/telegram') return new Response('not found', { status: 404 });
     if (request.headers.get('x-telegram-bot-api-secret-token') !== env.WEBHOOK_SECRET) {
       return new Response('forbidden', { status: 403 });
