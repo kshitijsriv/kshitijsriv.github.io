@@ -1,6 +1,8 @@
 /* One grid for every page: date (or label) | content | kind.
    Helvetica, black on white, real blue links. Nothing else. */
 :root {
+  /* Day palette. At dusk and night an inline script in Base.astro (clock.js) blends these
+     towards warmer, dimmer values, like Night Shift. */
   --bg: #fff;
   --fg: #111;
   --soft: #555;
@@ -9,12 +11,11 @@
   --hair: #e3e3e3;
   --link: #1739c9;
   --visited: #6b2fa8;
+  --img: none;
   --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  color-scheme: light dark;
 }
-@media (prefers-color-scheme: dark) {
-  :root { --bg: #0e0e0e; --fg: #e8e8e8; --soft: #a5a5a5; --faint: #6d6d6d; --rule: #e8e8e8; --hair: #262626; --link: #8ea6ff; --visited: #c49cf0; }
-}
+html { transition: background-color 1s, color 1s; }
+img { filter: var(--img); }
 
 * { box-sizing: border-box; }
 html { background: var(--bg); color: var(--fg); -webkit-text-size-adjust: 100%; }
