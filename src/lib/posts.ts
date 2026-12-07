@@ -55,3 +55,8 @@ export function excerpt(p: Post, n = 220) {
     .trim();
   return text.length > n ? text.slice(0, n).replace(/\s+\S*$/, '') + '…' : text;
 }
+
+export function dotDate(d: Date) {
+  const [y, m, day] = dayKey(d).split('-');
+  return `${day}.${m}.${y}`;
+}

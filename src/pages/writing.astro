@@ -1,12 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
-import { getPosts, kind, url, shortDate } from '../lib/posts';
+import { getPosts, kind, url, dotDate } from '../lib/posts';
 const posts = (await getPosts()).filter((p) => kind(p) === 'writing');
 ---
 <Base title="Writing">
-  {posts.length === 0 ? <p class="empty">Nothing long yet. Short notes are on the <a href="/">front page</a>.</p> : (
-    <ul class="list">
-      {posts.map((p) => <li><time datetime={p.data.date.toISOString()}>{shortDate(p.data.date)}</time><a href={url(p)}>{p.data.title}</a></li>)}
-    </ul>
-  )}
+  {posts.length === 0
+    ? <div class="g row"><span></span><p class="c faint">Nothing long yet. Short notes are on the <a href="/">front page</a>.</p></div>
+    : posts.map((p) => <div class="g row"><time>{dotDate(p.data.date)}</time><a class="c" href={url(p)}>{p.data.title}</a></div>)}
+  <div class="end"></div>
 </Base>

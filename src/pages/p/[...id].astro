@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PostBody from '../../components/PostBody.astro';
-import { getPosts, dayLabel, timeLabel, excerpt, kind } from '../../lib/posts';
+import { getPosts, dotDate, timeLabel, excerpt, kind } from '../../lib/posts';
 export async function getStaticPaths() {
   const posts = await getPosts();
   return posts.map((post) => ({ params: { id: post.id }, props: { post } }));
@@ -10,10 +10,12 @@ const { post } = Astro.props;
 const k = kind(post);
 ---
 <Base title={post.data.title ?? (k === 'photo' ? 'Photo' : 'Note')} description={excerpt(post, 160) || undefined} image={post.data.images[0]}>
-  <article class="single">
-    {post.data.title && <h1>{post.data.title}</h1>}
-    <time datetime={post.data.date.toISOString()}>{dayLabel(post.data.date)}, {timeLabel(post.data.date)}</time>
-    <PostBody post={post} />
+  <article class="g row single">
+    <time datetime={post.data.date.toISOString()}>{dotDate(post.data.date)}<br /><span class="faint">{timeLabel(post.data.date)}</span></time>
+    <div class="c">
+      {post.data.title && <h1>{post.data.title}</h1>}
+      <PostBody post={post} />
+    </div>
   </article>
-  <a class="back mono muted" href="/">← everything</a>
+  <div class="g row"><span></span><a class="c" href="/">← All posts</a></div>
 </Base>

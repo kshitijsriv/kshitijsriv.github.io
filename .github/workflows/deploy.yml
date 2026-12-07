@@ -30,6 +30,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # lets the build read pinned repos
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

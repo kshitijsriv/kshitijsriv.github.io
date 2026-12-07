@@ -1,14 +1,18 @@
 ---
 import '../styles/global.css';
-interface Props { title?: string; description?: string; image?: string }
-const { title, description = 'Kshitij Srivastava: PhD researcher at IIIT Delhi working on machine learning for public transit. Notes, photos and writing.', image } = Astro.props;
+import { getCollection, render } from 'astro:content';
+import { shortDate } from '../lib/posts';
+interface Props { title?: string; description?: string; image?: string; intro?: boolean }
+const { title, description = 'Kshitij Srivastava, joint PhD student at IIIT Delhi and QUT. Notes, photos and writing.', image, intro = false } = Astro.props;
 const fullTitle = title ? `${title} · Kshitij Srivastava` : 'Kshitij Srivastava';
 const path = Astro.url.pathname;
 const nav = [
-  { href: '/writing/', label: 'writing' },
-  { href: '/photos/', label: 'photos' },
-  { href: '/about/', label: 'about' },
+  { href: '/writing/', label: 'Writing' },
+  { href: '/photos/', label: 'Photos' },
+  { href: '/about/', label: 'About' },
 ];
+const [now] = intro ? await getCollection('now') : [];
+const Now = now ? (await render(now)).Content : null;
 ---
 <!doctype html>
 <html lang="en">
@@ -25,20 +29,24 @@ const nav = [
   {image && <meta property="og:image" content={new URL(image, Astro.site)} />}
 </head>
 <body>
-  <header class="site">
-    <a href="/" class:list={['name', { here: path === '/' }]}>Kshitij Srivastava</a>
-    <nav>
-      {nav.map((n) => <a href={n.href} class:list={{ here: path.startsWith(n.href) }}>{n.label}</a>)}
-    </nav>
+  <header class="site g">
+    <a class="name c" href="/">Kshitij Srivastava</a>
+    <nav>{nav.map((n) => <a href={n.href} class:list={{ here: path.startsWith(n.href) }}>{n.label}</a>)}</nav>
+    {intro && (
+      <div class="intro">
+        <p>Joint PhD student, IIIT Delhi and QUT.</p>
+        {Now && <div class="now">Now: <span class="now-text"><Now /></span> ({shortDate(now.data.updated)})</div>}
+      </div>
+    )}
   </header>
-  <main>
-    <slot />
-  </main>
-  <footer class="site">
-    <a href="/rss.xml">rss</a>
-    <a href="https://github.com/kshitijsriv">github</a>
-    <a href="https://scholar.google.com/citations?user=uSMcjq4AAAAJ">scholar</a>
-    <a href="mailto:kshitij@ksriv.in">email</a>
+  <main><slot /></main>
+  <footer class="site g">
+    <span>ksriv.in</span>
+    <span class="c"><a href="/rss.xml">RSS</a> · <a href="https://github.com/kshitijsriv">GitHub</a> · <a href="mailto:kshitijsriv95@gmail.com">Email</a></span>
   </footer>
 </body>
 </html>
+
+<style>
+  .now-text :global(p) { display: inline; margin: 0; }
+</style>

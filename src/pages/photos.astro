@@ -4,9 +4,10 @@ import { getPosts, url } from '../lib/posts';
 const photos = (await getPosts()).flatMap((p) => p.data.images.map((src) => ({ src, href: url(p) })));
 ---
 <Base title="Photos">
-  {photos.length === 0 ? <p class="empty">No photos yet.</p> : (
-    <div class="grid">
-      {photos.map((ph) => <a href={ph.href}><img src={ph.src} alt="" loading="lazy" decoding="async" /></a>)}
-    </div>
-  )}
+  <div class="g row">
+    <span class="faint">{photos.length} photo{photos.length === 1 ? '' : 's'}</span>
+    {photos.length === 0
+      ? <p class="c faint">None yet.</p>
+      : <div class="thumbs">{photos.map((ph) => <a href={ph.href}><img src={ph.src} alt="" loading="lazy" decoding="async" /></a>)}</div>}
+  </div>
 </Base>

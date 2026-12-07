@@ -4,3 +4,7 @@ dist/
 .DS_Store
 .wrangler/
 .dev.vars
+
+# local-only sample posts for previewing layouts
+content/posts/_*
+public/media/_test/
