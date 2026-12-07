@@ -1,0 +1,103 @@
+% Public CV for ksriv.in. Build: cd cv && pdflatex cv.tex && cp cv.pdf ../public/cv_kshitij_srivastava.pdf
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[scaled=0.92]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[a4paper,top=1.4cm,bottom=1.4cm,left=1.9cm,right=1.9cm]{geometry}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+\titleformat{\section}{\normalsize\bfseries}{}{0pt}{}[\vspace{-4pt}\rule{\linewidth}{0.5pt}]
+\titlespacing*{\section}{0pt}{7pt}{3pt}
+\setlist[itemize]{leftmargin=1.4em,itemsep=0pt,parsep=0pt,topsep=1pt,label=\textbullet}
+\newcommand{\cventry}[2]{\par\vspace{4pt}\noindent\begin{minipage}[t]{0.79\linewidth}\raggedright\textbf{#1}\end{minipage}\hfill\begin{minipage}[t]{0.2\linewidth}\raggedleft #2\end{minipage}\par}
+\newcommand{\cvsub}[1]{\noindent\textit{#1}\par}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Kshitij Srivastava}\\[3pt]
+{\footnotesize New Delhi, India \enspace|\enspace \href{mailto:hi@ksriv.in}{hi@ksriv.in} \enspace|\enspace \href{https://ksriv.in}{ksriv.in}}
+\end{center}
+\vspace{-6pt}
+\section*{SUMMARY}
+\noindent Full-time PhD Research Scholar at IIIT-Delhi in a joint doctoral programme with Queensland University of Technology, researching transportation systems, public transit operations and data analytics. Six-plus years of work on public transit data systems for Delhi, including the Open Transit Data platform, real-time bus route identification for 7,000+ buses, and the One Delhi app.
+
+\section*{EDUCATION}
+\cventry{Doctor of Philosophy (Joint PhD), IIIT-Delhi and Queensland University of Technology}{Aug 2024 -- Present}
+\cvsub{Research: bus network behaviour under sparse observations (transportation systems, public transit operations and data analytics). Supervisors: Prof. Pravesh Biyani (IIIT-Delhi) and Prof. Ashish Bhaskar (QUT).}
+\begin{itemize}
+  \item Joint doctoral programme: IIIT-Delhi since August 2024, Queensland University of Technology since February 2025.
+\end{itemize}
+\cventry{Master of Technology in Computer Science and Engineering, Indraprastha Institute of Information Technology Delhi}{Aug 2018 -- Jul 2020}
+\cvsub{Thesis: Applications of Open Transit Data (partly funded by PCRA). Coursework: Artificial Intelligence, Data Mining, Speech Processing.}
+\cventry{Bachelor of Technology in Computer Science and Engineering, Shri Ram Murti Smarak College of Engineering and Technology, Bareilly}{Aug 2013 -- Jul 2017}
+\cvsub{Affiliated with Dr. A. P. J. Abdul Kalam Technical University, Lucknow.}
+\section*{EMPLOYMENT}
+\cventry{Indraprastha Institute of Information Technology Delhi --- Full-time PhD Research Scholar}{Aug 2024 -- Present}
+\begin{itemize}
+  \item Doctoral research in a joint programme with Queensland University of Technology.
+  \item Teaching Assistant, Collaborative Filtering (CSE640), Winter 2026: weekly tutorials and lab sessions, grading, office hours and course project mentoring.
+\end{itemize}
+\cventry{Anamar Technologies Private Limited (Chartr) --- Advisor}{Aug 2024 -- Present}
+\begin{itemize}
+  \item Technical advisory on public transport data infrastructure and software systems.
+  \item Advising on transit data, real-time information and system architecture.
+\end{itemize}
+\cventry{Anamar Technologies Private Limited (Chartr)}{Nov 2022 -- Jul 2024}
+\cvsub{Founding Engineer (founding team)}
+\begin{itemize}
+  \item Worked with city transit agencies on Chartr deployments, including Delhi, Pune (PMPML) and Rajkot (RRL Saarthi app), the Namma Kalaburagi Sarige app for KKRTC, and GTFS data digitisation for KSRTC in Trivandrum.
+  \item Led the team's submissions and pilots in the Transport4All Challenge (MoHUA, Smart Cities Mission), selected among the Top 10 winning startup solutions in 2023.
+\end{itemize}
+\cventry{Centre for Sustainable Mobility, IIIT-Delhi --- Technical Lead -- Data}{Sep 2022 -- Jul 2024}
+\begin{itemize}
+  \item Managed transit data platforms, integration and information systems, including the data framework for Delhi's Open Transit Data platform.
+  \item Led the real-time bus route identification work, deployed for 7,000+ Delhi buses.
+  \item Led the Open EV database, giving public access to 2,500+ EV charging locations in Delhi.
+  \item Managed the data systems for live bus locations and EV charger status in the One Delhi app.
+\end{itemize}
+\cventry{Mobility and Optimisation Lab, IIIT-Delhi --- Research Assistant}{May 2020 -- Aug 2022}
+\begin{itemize}
+  \item Developed a tool for transit agencies to assess GPS data quality in real time.
+  \item Developed the depot management portal rolled out to 55+ bus depots in Delhi.
+  \item Standardised public transit datasets for 7,000+ buses on the Open Transit Data platform.
+\end{itemize}
+\cventry{Anamar Technologies Private Limited (Chartr) --- Software Development Intern}{May 2019 -- Jul 2019}
+\begin{itemize}
+  \item Developed an ETA API for buses in Delhi and integrated it with the Chartr Android application.
+\end{itemize}
+\section*{PUBLICATIONS AND PRESENTATIONS}
+\begin{itemize}
+  \item K. Srivastava, R. Altaf, P. Biyani. ``Partial Driving Restrictions in Delhi: Traffic-Removal and Transit-Retention Thresholds.'' TRB 106th Annual Meeting, Washington, DC, January 2027. Poster presentation; recommended for further assessment by the TRR Editorial Board (under review).
+  \item ``Making Informal Shared Mobility Count: An Open Dataset for First and Last-Mile Transit Integration.'' TRB 105th Annual Meeting, Washington, DC, January 2026. Conference paper and poster presentation. Recommended for further review by the TRR Editorial Board.
+  \item R. Altaf, K. Srivastava, P. Biyani. ``The Road Less Congested: A Policy-Driven Approach to Alleviating Congestion Through Last-Mile and Public Transit Integration.'' CASPT and TransitData 2025, Kyoto, Japan, June--July 2025. Conference paper and poster presentation.
+  \item ``Lessons in Building an Open Transit Data Platform for Delhi, India.'' TRB Annual Meeting, January 2022.
+  \item ``Contactless E-ticketing in Public Transport Buses.'' COMSNETS, May 2021.
+\end{itemize}
+\section*{SKILLS}
+\noindent Python, SQL, PostgreSQL, shell scripting; Pandas, NumPy, Flask, Django, Git; GTFS and GTFS-Flex transit data; machine learning for spatio-temporal data.
+
+\section*{AWARDS AND ACTIVITIES}
+\begin{itemize}
+  \item Selected as one of the Top 18 Remarkable Young Voices in Transport 2025 (India Edition), GIZ India; announced at the Urban Mobility India Conference 2025, Gurugram, November 2025, and featured in the programme booklet.
+  \item Part of the Anamar Technologies (Chartr) team selected among the Top 10 winning startup solutions in the Transport4All Challenge (MoHUA, Smart Cities Mission), 2023.
+  \item Part of the Open Transit Data team at IIIT-Delhi that won the THE Awards Asia 2023 (Outstanding Contribution to Regional Development).
+  \item Dean's R\&D Award for Engineering, IIIT-Delhi, 2019--20.
+  \item Student mentor for 10 M.Tech students, 2019--20.
+\end{itemize}
+\section*{PROFESSIONAL MEMBERSHIPS AND SERVICE}
+\begin{itemize}
+  \item Student Member, American Society of Civil Engineers (ASCE), since October 2026.
+  \item Reviewer, TRB Annual Meeting (2026, 2027).
+  \item Reviewer, IEEE Transactions on Multimedia (2026).
+  \item Reviewer, IEEE International Conference on Intelligent Transportation Systems (ITSC 2025).
+  \item Student Member, IEEE, and Member, IEEE Intelligent Transportation Systems Society, since September 2024.
+  \item Member, Toastmasters International (Globetrotters Toastmasters Club), 2023--24; Vice President -- Membership, 2023--24.
+\end{itemize}
+\section*{LANGUAGES}
+\noindent English (fluent); Hindi (native).
+
+\end{document}
