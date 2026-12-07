@@ -1,9 +1,9 @@
 ---
 import '../styles/global.css';
 import { getCollection, render } from 'astro:content';
-import { shortDate } from '../lib/posts';
+import { shortDate, getPosts, onThisDayIndex } from '../lib/posts';
 interface Props { title?: string; description?: string; image?: string; intro?: boolean }
-const { title, description = 'Kshitij Srivastava, joint PhD student at IIIT Delhi and QUT. Notes, photos and writing.', image, intro = false } = Astro.props;
+const { title, description = 'Kshitij Srivastava, joint PhD student at IIIT Delhi and QUT. Notes, photos and writing.', image = '/og/index.jpg', intro = false } = Astro.props;
 const fullTitle = title ? `${title} · Kshitij Srivastava` : 'Kshitij Srivastava';
 const path = Astro.url.pathname;
 const nav = [
@@ -13,6 +13,7 @@ const nav = [
 ];
 const [now] = intro ? await getCollection('now') : [];
 const Now = now ? (await render(now)).Content : null;
+const otd = intro ? JSON.stringify(onThisDayIndex(await getPosts())).replace(/</g, '\u003c') : '';
 ---
 <!doctype html>
 <html lang="en">
@@ -27,7 +28,11 @@ const Now = now ? (await render(now)).Content : null;
   <link rel="canonical" href={new URL(path, Astro.site)} />
   <meta property="og:title" content={fullTitle} />
   <meta property="og:description" content={description} />
-  {image && <meta property="og:image" content={new URL(image, Astro.site)} />}
+  <meta property="og:image" content={new URL(image, Astro.site)} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script is:inline src="/js/lightbox.js" defer></script>
 </head>
 <body>
   <header class="site g">
@@ -37,6 +42,26 @@ const Now = now ? (await render(now)).Content : null;
       <div class="intro">
         <p>Joint PhD student, IIIT Delhi and QUT.</p>
         {Now && <div class="now">Now: <span class="now-text"><Now /></span> ({shortDate(now.data.updated)})</div>}
+        <div class="now otd" hidden></div>
+        <script type="application/json" id="otd" set:html={otd} />
+        <script is:inline>
+          // "On this day": earlier years' posts from today's date, by the reader's own calendar.
+          (function () {
+            var d = new Date(), pad = function (n) { return (n < 10 ? '0' : '') + n; };
+            var all = JSON.parse(document.getElementById('otd').textContent)[pad(d.getMonth() + 1) + '-' + pad(d.getDate())] || [];
+            var hits = all.filter(function (p) { return +p.y < d.getFullYear(); });
+            if (!hits.length) return;
+            var el = document.querySelector('.otd');
+            el.append('On this day: ');
+            hits.forEach(function (p, i) {
+              if (i) el.append(' · ');
+              var a = document.createElement('a');
+              a.href = p.href; a.textContent = p.text;
+              el.append(p.y + ', ', a);
+            });
+            el.hidden = false;
+          })();
+        </script>
       </div>
     )}
   </header>

@@ -9,12 +9,12 @@ export async function getStaticPaths() {
 const { post } = Astro.props;
 const k = kind(post);
 ---
-<Base title={post.data.title ?? (k === 'photo' ? 'Photo' : 'Note')} description={excerpt(post, 160) || undefined} image={post.data.images[0]}>
+<Base title={post.data.title ?? (k === 'photo' ? 'Photo' : 'Note')} description={excerpt(post, 160) || undefined} image={`/og/${post.id}.jpg`}>
   <article class="g row single">
     <time datetime={post.data.date.toISOString()}>{dotDate(post.data.date)}<br /><span class="faint">{timeLabel(post.data.date)}</span></time>
     <div class="c">
       {post.data.title && <h1>{post.data.title}</h1>}
-      <PostBody post={post} />
+      <PostBody post={post} single />
     </div>
   </article>
   <div class="g row"><span></span><a class="c" href="/">← All posts</a></div>

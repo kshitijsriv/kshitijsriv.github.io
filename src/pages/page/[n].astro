@@ -1,0 +1,18 @@
+---
+// Older pages of the homepage stream: /page/2/, /page/3/, ... (page 1 is /).
+import Base from '../../layouts/Base.astro';
+import Stream from '../../components/Stream.astro';
+import { getPosts, PAGE_SIZE } from '../../lib/posts';
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const pages = Math.ceil(posts.length / PAGE_SIZE);
+  return Array.from({ length: Math.max(0, pages - 1) }, (_, i) => {
+    const n = i + 2;
+    return { params: { n: String(n) }, props: { n, pages, posts: posts.slice((n - 1) * PAGE_SIZE, n * PAGE_SIZE) } };
+  });
+}
+const { n, pages, posts } = Astro.props;
+---
+<Base title={`Page ${n}`}>
+  <Stream posts={posts} page={n} pages={pages} />
+</Base>

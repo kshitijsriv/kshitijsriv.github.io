@@ -10,11 +10,13 @@ A small site that's easy to post to. Astro builds it, GitHub Pages hosts it, and
 |---|---|
 | any text | a note |
 | photo(s), optional caption | a photo post (albums become one post) |
+| text right after a captionless photo (within 5 min), or a reply to the bot's message about it | that photo's caption |
+| `/date 14 Mar 2025 …` (text or photo caption) | a post dated then (also `2025-03-14`, optional `18:30`) |
 | first line `# Title` | a piece of writing (listed under /writing) |
 | a URL on its own line | the post's link |
 | `/now reading X` | the "now" line on the homepage |
 | `/draft …` | saved, not shown |
-| `/undo` | deletes the latest post |
+| `/undo` | deletes the post sent most recently |
 
 Share from Apple Notes, or forward from WhatsApp, straight to the bot.
 
@@ -30,6 +32,10 @@ draft: true                    # optional
 ---
 Markdown body.
 ```
+
+The build also makes small copies of photos for the timeline (`src/integrations/thumbs.mjs`, served from `/t/…`) and a share card per post (`src/pages/og/`, `/og/<id>.jpg`).
+
+The CV is `cv/cv.tex`: `cd cv && tectonic cv.tex && cp cv.pdf ../public/cv_kshitij_srivastava.pdf`. Keep phone numbers, IDs and visa details out of it.
 
 Each push to `master` deploys in about a minute (`.github/workflows/deploy.yml`).
 

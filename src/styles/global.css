@@ -52,6 +52,13 @@ footer.site a { color: var(--faint); }
 .faint { color: var(--faint); }
 .end { border-top: 1px solid var(--rule); }
 
+/* Year dividers and paging in the stream */
+.yr { padding: 3rem 0 0.4rem; }
+main > .yr:first-child { padding-top: 0; }
+.yr h2 { grid-column: 1; }
+.pager { padding-top: 0.85rem; }
+.pager > :first-child { grid-column: 1; }
+
 /* Posts */
 .images { display: grid; gap: 0.35rem; margin-bottom: 0.5rem; }
 .images.n2, .images.n4 { grid-template-columns: 1fr 1fr; }
@@ -79,6 +86,20 @@ footer.site a { color: var(--faint); }
 .thumbs img { width: 100%; aspect-ratio: 1; object-fit: cover; }
 .thumbs a:hover img { opacity: 0.85; }
 
+/* Lightbox (public/js/lightbox.js) */
+.lb { position: fixed; inset: 0; z-index: 10; display: none; background: var(--bg); }
+.lb.on { display: flex; align-items: center; justify-content: center; }
+.lb img { max-width: calc(100vw - 2rem); max-height: calc(100vh - 5rem); width: auto; height: auto; }
+.lb-bar { position: fixed; top: 0; left: 0; right: 0; display: flex; gap: 1.25rem; align-items: baseline; padding: 1rem 1.25rem; z-index: 2; }
+.lb-n { color: var(--faint); margin-right: auto; }
+.lb button { font: inherit; color: var(--fg); background: none; border: 0; padding: 0; cursor: pointer; }
+.lb-x:hover { text-decoration: underline; }
+.lb-prev, .lb-next { position: fixed; top: 3.5rem; bottom: 0; width: 30%; }
+.lb-prev { left: 0; cursor: w-resize !important; }
+.lb-next { right: 0; cursor: e-resize !important; }
+.lb-one .lb-prev, .lb-one .lb-next { display: none; }
+.images a, .thumbs a { cursor: zoom-in; }
+
 /* About: projects */
 .project { display: grid; grid-template-columns: minmax(0, 1fr) 8rem; gap: 1.25rem; align-items: start; }
 .project img { width: 8rem; aspect-ratio: 4 / 3; object-fit: cover; object-position: top; border: 1px solid var(--hair); }
@@ -95,7 +116,12 @@ footer.site a { color: var(--faint); }
   header.site { margin-bottom: 3rem; }
   .row > time, .row > .d, .row > time a { font-size: 13px; color: var(--faint); margin-bottom: 0.2rem; }
   .row.same > time { display: none; }
+  .yr { padding-top: 2.25rem; }
+  .pager { display: flex; justify-content: space-between; }
+  .pager .c { display: none; }
+  .pager .k { display: inline; }
   .thumbs { grid-column: 1; grid-template-columns: repeat(3, 1fr); }
   .project { grid-template-columns: 1fr 5.5rem; }
   .project img { width: 5.5rem; }
 }
+.lb button:focus:not(:focus-visible) { outline: none; }

@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { getPosts, url } from '../lib/posts';
+import { getPosts, url, thumb, srcset } from '../lib/posts';
 const photos = (await getPosts()).flatMap((p) => p.data.images.map((src) => ({ src, href: url(p) })));
 ---
 <Base title="Photos">
@@ -8,6 +8,8 @@ const photos = (await getPosts()).flatMap((p) => p.data.images.map((src) => ({ s
     <span class="faint">{photos.length} photo{photos.length === 1 ? '' : 's'}</span>
     {photos.length === 0
       ? <p class="c faint">None yet.</p>
-      : <div class="thumbs">{photos.map((ph) => <a href={ph.href}><img src={ph.src} alt="" loading="lazy" decoding="async" /></a>)}</div>}
+      : <div class="thumbs" data-gallery>{photos.map((ph) => (
+          <a href={ph.href} data-full={ph.src}><img src={thumb(ph.src, 480)} srcset={srcset(ph.src)} sizes="(max-width: 640px) 33vw, 12rem" alt="" loading="lazy" decoding="async" /></a>
+        ))}</div>}
   </div>
 </Base>

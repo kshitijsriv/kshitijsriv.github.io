@@ -1,17 +1,29 @@
 ---
 import { render } from 'astro:content';
-import type { Post } from '../lib/posts';
-interface Props { post: Post; linkImages?: boolean }
-const { post, linkImages = false } = Astro.props;
+import { thumb, srcset, type Post } from '../lib/posts';
+interface Props { post: Post; single?: boolean }
+const { post, single = false } = Astro.props;
 const { Content } = await render(post);
 const imgs = post.data.images;
 const href = `/p/${post.id}/`;
 const link = post.data.link ? new URL(post.data.link) : null;
 const linkText = link ? (link.host.replace(/^www\./, '') + link.pathname).replace(/\/$/, '') : '';
+const layout = imgs.length > 4 ? 'nm' : `n${imgs.length}`;
+const sizes = layout === 'n1' ? '(max-width: 640px) 100vw, 36rem'
+  : layout === 'n2' || layout === 'n4' ? '(max-width: 640px) 50vw, 18rem'
+  : '(max-width: 640px) 33vw, 12rem';
+// The timeline gets small copies; a post's own page shows a lone photo at full size.
+// Either way a click opens the lightbox (public/js/lightbox.js) on the original;
+// without JavaScript the link still goes somewhere sensible.
+const full = single && imgs.length === 1;
 ---
 {imgs.length > 0 && (
-  <div class:list={['images', imgs.length > 4 ? 'nm' : `n${imgs.length}`]}>
-    {imgs.map((src) => <a href={linkImages ? href : src}><img src={src} alt="" loading="lazy" decoding="async" /></a>)}
+  <div class:list={['images', layout]} data-gallery>
+    {imgs.map((src) => (
+      <a href={single ? src : href} data-full={src}>
+        <img src={full ? src : thumb(src, 1000)} srcset={full ? undefined : srcset(src)} sizes={full ? undefined : sizes} alt="" loading="lazy" decoding="async" />
+      </a>
+    ))}
   </div>
 )}
 <div class="prose"><Content /></div>

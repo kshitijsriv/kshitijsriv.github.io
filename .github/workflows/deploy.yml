@@ -3,7 +3,7 @@ name: Deploy site
 on:
   push:
     branches: [master]
-    paths-ignore: ['bot/**', 'README.md']
+    paths-ignore: ['bot/**', 'cv/**', 'README.md']
   workflow_dispatch:
 
 permissions:

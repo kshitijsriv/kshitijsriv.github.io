@@ -1,9 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
 import Stream from '../components/Stream.astro';
-import { getPosts } from '../lib/posts';
+import { getPosts, PAGE_SIZE } from '../lib/posts';
 const posts = await getPosts();
+const pages = Math.max(1, Math.ceil(posts.length / PAGE_SIZE));
 ---
 <Base intro>
-  <Stream posts={posts} />
+  <Stream posts={posts.slice(0, PAGE_SIZE)} page={1} pages={pages} />
 </Base>

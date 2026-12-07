@@ -60,3 +60,36 @@ export function dotDate(d: Date) {
   const [y, m, day] = dayKey(d).split('-');
   return `${day}.${m}.${y}`;
 }
+
+export function year(d: Date) {
+  return dayKey(d).slice(0, 4);
+}
+
+// 07.12: the timeline shows the year once, in a divider, so rows carry only day and month.
+export function dotDay(d: Date) {
+  const [, m, day] = dayKey(d).split('-');
+  return `${day}.${m}`;
+}
+
+export const PAGE_SIZE = 30;
+export const pageUrl = (n: number) => (n <= 1 ? '/' : `/page/${n}/`);
+
+// Smaller copies made by src/integrations/thumbs.mjs. GIFs and anything outside /media stay as they are.
+const THUMBABLE = /^\/media\/.+\.(jpe?g|png|webp)$/i;
+export function thumb(src: string, w: 480 | 1000) {
+  return THUMBABLE.test(src) ? `/t/${w}${src}.webp` : src;
+}
+export function srcset(src: string) {
+  return THUMBABLE.test(src) ? `${thumb(src, 480)} 480w, ${thumb(src, 1000)} 1000w` : undefined;
+}
+
+// For "On this day": every post keyed by month-day, so the page can pick today's in the reader's browser.
+export function onThisDayIndex(posts: Post[]) {
+  const map: Record<string, { y: string; href: string; text: string }[]> = {};
+  for (const p of posts) {
+    const key = dayKey(p.data.date).slice(5);
+    const text = p.data.title ?? (excerpt(p, 70) || (p.data.images.length ? 'a photo' : 'a note'));
+    (map[key] ??= []).push({ y: year(p.data.date), href: url(p), text });
+  }
+  return map;
+}
