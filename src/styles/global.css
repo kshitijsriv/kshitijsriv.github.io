@@ -58,6 +58,8 @@ footer.site a { color: var(--faint); }
 .images.n3, .images.nm { grid-template-columns: 1fr 1fr 1fr; }
 .images:not(.n1) img { aspect-ratio: 1; object-fit: cover; width: 100%; }
 .images.n1 img { width: 100%; }
+/* In the timeline, a single tall image (phone screenshots) is capped in height and shown whole. */
+.row:not(.single) .images.n1 img { width: auto; max-width: 100%; max-height: min(65vh, 30rem); }
 .post-link { display: inline-block; margin-top: 0.15rem; overflow-wrap: anywhere; }
 .prose { overflow-wrap: break-word; }
 .prose h2 { margin: 1.75em 0 0.5em; }
