@@ -42,6 +42,23 @@
     root.setProperty('color-scheme', n > 0.5 ? 'dark' : 'light');
   }
 
+  // ?hour=cycle: run through a whole day in ~24 s, with the hour shown in a corner.
+  if (new URLSearchParams(location.search).get('hour') === 'cycle') {
+    var start = performance.now(), tag;
+    hourNow = function () { return ((performance.now() - start) / 1000 + 12) % 24; };
+    (function tick() {
+      apply();
+      if (!tag && document.body) {
+        tag = document.createElement('div');
+        tag.style.cssText = 'position:fixed;right:12px;bottom:12px;font:12px/1 var(--sans);padding:6px 8px;background:var(--fg);color:var(--bg)';
+        document.body.appendChild(tag);
+      }
+      if (tag) { var h = hourNow(); tag.textContent = String(Math.floor(h)).padStart(2, '0') + ':' + String(Math.floor((h % 1) * 60)).padStart(2, '0'); }
+      requestAnimationFrame(tick);
+    })();
+    return;
+  }
+
   apply();
   setInterval(apply, 60 * 1000);
 })();

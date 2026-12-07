@@ -55,7 +55,7 @@ footer.site a { color: var(--faint); }
 /* Posts */
 .images { display: grid; gap: 0.35rem; margin-bottom: 0.5rem; }
 .images.n2, .images.n4 { grid-template-columns: 1fr 1fr; }
-.images.n3 { grid-template-columns: 1fr 1fr 1fr; }
+.images.n3, .images.nm { grid-template-columns: 1fr 1fr 1fr; }
 .images:not(.n1) img { aspect-ratio: 1; object-fit: cover; width: 100%; }
 .images.n1 img { width: 100%; }
 .post-link { display: inline-block; margin-top: 0.15rem; overflow-wrap: anywhere; }
