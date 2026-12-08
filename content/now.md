@@ -1,4 +1,4 @@
 ---
-updated: 2026-12-07
+updated: 2026-12-08
 ---
-Rebuilding this website so I'll actually post on it.
+exam invigilations are fun - keep explaining the meaning of the question.
