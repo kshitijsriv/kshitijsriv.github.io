@@ -7,7 +7,7 @@ function fakes() {
   const commits = { c0: { files: { 'content/now.md': '---\nupdated: 2026-01-01\n---\nold\n' } } };
   let head = 'c0', n = 0;
   const blobs = {}, trees = {};
-  const sent = [];
+  const sent = [], menus = [];
   const json = (o, status = 200) => new Response(JSON.stringify(o), { status });
   const b64 = (s) => Buffer.from(s).toString('base64');
 
@@ -19,6 +19,7 @@ function fakes() {
     if (url.includes('api.telegram.org')) {
       if (url.endsWith('/getFile')) return json({ ok: true, result: { file_path: 'photos/x.jpg' } });
       if (url.endsWith('/sendMessage')) { sent.push(body.text); return json({ ok: true }); }
+      if (url.endsWith('/setMyCommands')) { menus.push(body.commands.map((c) => c.command)); return json({ ok: true }); }
     }
     const p = url.replace('https://api.github.com/repos/o/r', '');
     await new Promise((r) => setTimeout(r, Math.random() * 5)); // let requests interleave
@@ -57,7 +58,7 @@ function fakes() {
     }
     throw new Error('unexpected ' + method + ' ' + url);
   };
-  return { files: () => commits[head].files, sent, posts: () => Object.keys(commits[head].files).filter((k) => k.startsWith('content/posts/')) };
+  return { files: () => commits[head].files, sent, menus, posts: () => Object.keys(commits[head].files).filter((k) => k.startsWith('content/posts/')) };
 }
 
 const env = { TELEGRAM_TOKEN: 't', WEBHOOK_SECRET: 's', GITHUB_TOKEN: 'g', GITHUB_REPO: 'o/r', GITHUB_BRANCH: 'master', OWNER_ID: '42', SITE_URL: 'https://ksriv.in', ALBUM_WAIT_MS: '30' };
@@ -171,4 +172,28 @@ test('caption after a photo, backdated posts, undo of a backdated post', async (
   await send({ text: '/undo' });
   assert.equal(f.posts().length, count - 1);
   assert.ok(!f.posts().includes(colours));
+});
+
+test('/essay, stacked /draft /date /essay, /help refreshes the menu', async () => {
+  const f = fakes();
+  const body = (needle) => f.files()[f.posts().find((p) => p.includes(needle))];
+
+  await send({ text: '/essay Why buses bunch\nBecause the one in front picks up everyone.' });
+  assert.match(body('why-buses-bunch'), /title: "Why buses bunch"\n---\nBecause the one in front picks up everyone\.\n$/);
+
+  await send({ text: '/draft /date 2 Jan 2025 /essay Old draft\nText.' });
+  const old = body('old-draft');
+  assert.match(old, /date: 2025-01-02T17:00:05\+05:30/);
+  assert.match(old, /title: "Old draft"/);
+  assert.match(old, /draft: true/);
+  assert.match(f.sent.at(-1), /Saved as a draft[\s\S]*Dated 2 Jan 2025/);
+
+  await send({ text: '/draft # Titled draft\nBody' });
+  assert.match(body('titled-draft'), /title: "Titled draft"[\s\S]*draft: true/);
+
+  await send({ text: '/essay' });
+  assert.match(f.sent.at(-1), /^Usage: \/essay/);
+
+  await send({ text: '/help' });
+  assert.ok(f.menus.at(-1).includes('essay'));
 });

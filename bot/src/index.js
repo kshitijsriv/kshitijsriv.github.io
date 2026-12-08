@@ -11,7 +11,7 @@ const HELP = `Send me anything and it goes on the site.
 
 • text: a note
 • photo(s) + caption: a photo post (albums work)
-• first line "# Title": a piece of writing
+• first line "# Title", or /essay with the title on the first line: a piece of writing (listed under Writing; the homepage shows an excerpt)
 • a URL on its own line: becomes the post's link
 
 A photo without a caption: I ask for one; the next message within 5 minutes (or a reply to my question) becomes its caption.
@@ -19,8 +19,21 @@ A photo without a caption: I ask for one; the next message within 5 minutes (or 
 /date 14 Mar 2025 <text or photo caption>: post with an earlier date (also 2025-03-14, and an optional time like 18:30)
 /now <text>: update the "now" line
 /draft <text>: save without publishing
+/essay <title> then the text on the next lines: a piece of writing
+
+/draft, /date and /essay can be combined, e.g. /draft /essay Title…
 /undo: delete the latest post
 /id: show your Telegram id`;
+
+// Telegram's command menu. Set by /setup, and again whenever the owner sends /help.
+const COMMANDS = [
+  { command: 'essay', description: 'a piece of writing: first line is the title' },
+  { command: 'date', description: 'post with an earlier date: /date 14 Mar 2025 …' },
+  { command: 'draft', description: 'save without publishing' },
+  { command: 'now', description: 'update the "now" line' },
+  { command: 'undo', description: 'delete the latest post' },
+  { command: 'help', description: 'how this works' },
+];
 
 const CAPTION_WINDOW_MS = 5 * 60 * 1000;
 const CAPTION_ASK = 'Caption? Send it in the next 5 minutes.';
@@ -32,6 +45,8 @@ async function recentPosts(gh) {
     .map((c) => ({ ...c, id: c.message.split('\n')[0].match(POST_COMMIT)?.[1] }))
     .filter((c) => c.id);
 }
+
+const POST_FLAGS = ['draft', 'date', 'essay'];
 
 const IMAGE_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' };
 
@@ -50,13 +65,7 @@ export default {
         url: `${url.origin}/telegram`, secret_token: env.WEBHOOK_SECRET,
         allowed_updates: ['message', 'edited_message'], drop_pending_updates: true,
       });
-      await call('setMyCommands', { commands: [
-        { command: 'now', description: 'update the "now" line' },
-      { command: 'date', description: 'post with an earlier date: /date 14 Mar 2025 …' },
-        { command: 'draft', description: 'save without publishing' },
-        { command: 'undo', description: 'delete the latest post' },
-        { command: 'help', description: 'how this works' },
-      ] });
+      await call('setMyCommands', { commands: COMMANDS });
       return Response.json({ bot: me.result?.username, webhook: hook });
     }
     if (request.method !== 'POST' || url.pathname !== '/telegram') return new Response('not found', { status: 404 });
@@ -94,7 +103,10 @@ async function handle(update, env) {
   try {
     const [, cmd, rest = ''] = text.match(/^\/(\w+)(?:@\w+)?\s*([\s\S]*)$/) ?? [];
 
-    if (cmd === 'start' || cmd === 'help') return tg.reply(msg, HELP);
+    if (cmd === 'start' || cmd === 'help') {
+      await tg.api('setMyCommands', { commands: COMMANDS }); // keeps the menu current without /setup
+      return tg.reply(msg, HELP);
+    }
 
     if (cmd === 'now') {
       if (!rest.trim()) return tg.reply(msg, 'Usage: /now what you are up to');
@@ -132,17 +144,26 @@ async function handle(update, env) {
       return tg.reply(msg, `Deleted the latest post${body ? `:\n\n${body.slice(0, 300)}` : ' (photo)'}.`);
     }
 
-    if (cmd && cmd !== 'draft' && cmd !== 'date') return tg.reply(msg, `Unknown command /${cmd}.\n\n${HELP}`);
+    if (cmd && !POST_FLAGS.includes(cmd)) return tg.reply(msg, `Unknown command /${cmd}.\n\n${HELP}`);
 
-    // A post. Work out its images first.
-    const draft = cmd === 'draft';
+    // A post. Leading /draft, /date <when> and /essay can be stacked in any order.
     let markdown = entitiesToMarkdown(text, entities);
-    if (cmd) markdown = markdown.replace(/^\/\w+(@\w+)?\s*/, '');
     let date = new Date(msg.date * 1000);
-    if (cmd === 'date') {
-      const parsed = parseBackdate(markdown, date);
-      if (!parsed) return tg.reply(msg, 'Usage: /date 14 Mar 2025 your text (or the same as a photo caption). Also 2025-03-14, optionally with a time: 14 Mar 2025 18:30.');
-      ({ date, rest: markdown } = parsed);
+    let draft = false, dated = false, essay = false;
+    for (let m; (m = markdown.match(/^\/(draft|date|essay)(?:@\w+)?(?=\s|$)\s*/));) {
+      markdown = markdown.slice(m[0].length);
+      if (m[1] === 'draft') draft = true;
+      else if (m[1] === 'essay') essay = true;
+      else {
+        const parsed = parseBackdate(markdown, date);
+        if (!parsed) return tg.reply(msg, 'Usage: /date 14 Mar 2025 your text (or the same as a photo caption). Also 2025-03-14, optionally with a time: 14 Mar 2025 18:30.');
+        ({ date, rest: markdown } = parsed);
+        dated = true;
+      }
+    }
+    if (essay) {
+      if (!markdown.trim()) return tg.reply(msg, 'Usage: /essay Title, then the text on the next lines.');
+      if (!/^#\s/.test(markdown)) markdown = '# ' + markdown.trimStart();
     }
 
     // Plain text right after a captionless photo is that photo's caption.
@@ -199,7 +220,7 @@ async function handle(update, env) {
     if (result.appended) return; // one confirmation per album is enough
     const link = `${site}/p/${result.id}/`;
     let reply = draft ? `Saved as a draft (not shown on the site): ${result.id}` : `Posted. Live in about a minute:\n${link}`;
-    if (cmd === 'date') reply += `\nDated ${shortDate(date)}.`;
+    if (dated) reply += `\nDated ${shortDate(date)}.`;
     if (photo) {
       // An album's caption can arrive with any of its photos: give the rest a moment before asking.
       let body = markdown.trim();
@@ -249,6 +270,7 @@ function telegram(env) {
     }).then((r) => r.json());
 
   return {
+    api,
     reply: (msg, text) => api('sendMessage', {
       chat_id: msg.chat.id, text, reply_parameters: { message_id: msg.message_id }, link_preview_options: { is_disabled: true },
     }),

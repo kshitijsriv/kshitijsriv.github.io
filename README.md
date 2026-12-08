@@ -13,10 +13,13 @@ A small site that's easy to post to. Astro builds it, GitHub Pages hosts it, and
 | text right after a captionless photo (within 5 min), or a reply to the bot's message about it | that photo's caption |
 | `/date 14 Mar 2025 …` (text or photo caption) | a post dated then (also `2025-03-14`, optional `18:30`) |
 | first line `# Title` | a piece of writing (listed under /writing) |
+| `/essay Title` then the text on the next lines | the same, without typing `#` |
+| `/draft`, `/date …`, `/essay` stacked, e.g. `/draft /essay Title` | all of them at once |
 | a URL on its own line | the post's link |
 | `/now reading X` | the "now" line on the homepage |
 | `/draft …` | saved, not shown |
 | `/undo` | deletes the post sent most recently |
+| `/help` | this list; also refreshes Telegram's command menu |
 
 Share from Apple Notes, or forward from WhatsApp, straight to the bot.
 
