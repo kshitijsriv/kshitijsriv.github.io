@@ -85,9 +85,9 @@ test('note, album, now, undo, stranger', async () => {
 
   // An album of three, arriving concurrently.
   await Promise.all([
-    send({ media_group_id: '13800000000000001', photo: [{ file_id: 'a' }], caption: 'Lodhi Garden' }),
-    send({ media_group_id: '13800000000000001', photo: [{ file_id: 'b' }] }),
-    send({ media_group_id: '13800000000000001', photo: [{ file_id: 'c' }] }),
+    send({ message_id: 11, media_group_id: '13800000000000001', photo: [{ file_id: 'a' }], caption: 'Lodhi Garden' }),
+    send({ message_id: 12, media_group_id: '13800000000000001', photo: [{ file_id: 'b' }] }),
+    send({ message_id: 13, media_group_id: '13800000000000001', photo: [{ file_id: 'c' }] }),
   ]);
   posts = Object.keys(f.files()).filter((k) => k.startsWith('content/posts/'));
   assert.equal(posts.length, 2, posts.join());
@@ -147,8 +147,8 @@ test('caption after a photo, backdated posts, undo of a backdated post', async (
   // An album without a caption asks once, after the album has arrived.
   const asked = f.sent.filter((t) => /Caption\?/.test(t)).length;
   await Promise.all([
-    send({ media_group_id: '13800000000000002', photo: [{ file_id: 'a' }] }),
-    send({ media_group_id: '13800000000000002', photo: [{ file_id: 'b' }] }),
+    send({ message_id: 14, media_group_id: '13800000000000002', photo: [{ file_id: 'a' }] }),
+    send({ message_id: 15, media_group_id: '13800000000000002', photo: [{ file_id: 'b' }] }),
   ]);
   assert.equal(f.sent.filter((t) => /Caption\?/.test(t)).length, asked + 1);
 

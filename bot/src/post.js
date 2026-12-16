@@ -95,8 +95,8 @@ export function buildPost({ text = '', photos = [], date, draft = false, tag = '
   const fallback = photos.length ? 'photo' : link ? 'link' : 'note';
   const id = `${p.y}-${p.m}-${p.d}-${p.H}${p.M}${p.S}-${slugify(title || body, fallback)}${tag ? '-' + tag : ''}`;
   const images = photos.map((ph, i) => {
-    const { fileId, ext = 'jpg' } = typeof ph === 'string' ? { fileId: ph } : ph;
-    return { fileId, path: `public/media/${p.y}/${p.m}/${id}-${i + 1}.${ext}` };
+    const { fileId, ext = 'jpg', n } = typeof ph === 'string' ? { fileId: ph } : ph;
+    return { fileId, path: `public/media/${p.y}/${p.m}/${id}-${n ?? i + 1}.${ext}` };
   });
 
   const fm = [`date: ${isoIST(date)}`];
@@ -121,6 +121,12 @@ export function addImages(content, newPaths, caption = '') {
     ? fm.replace(/^(images:\n(?:  - .*\n?)*)/m, (blk) => blk.replace(/\n?$/, '\n') + items + '\n').replace(/\n$/, '')
     : `${fm}\nimages:\n${items}`;
   newFm = newFm.replace(/\n{2,}/g, '\n');
+  // Album photos arrive concurrently; their file names end in the Telegram message id, so sort by it.
+  newFm = newFm.replace(/^(images:\n)((?:  - .*\n?)*)/m, (_, head, list) => {
+    const num = (l) => +(l.match(/-(\d+)\.\w+$/)?.[1] ?? 0);
+    const lines = list.split('\n').filter(Boolean).sort((a, b) => num(a) - num(b));
+    return head + lines.join('\n') + (list.endsWith('\n') ? '\n' : '');
+  });
   const newBody = body.trim() || caption.trim();
   return `---\n${newFm}\n---\n${newBody ? newBody + '\n' : ''}`;
 }

@@ -173,11 +173,11 @@ async function handle(update, env) {
     }
 
     let photo = null;
-    if (msg.photo?.length) photo = { fileId: msg.photo.at(-1).file_id, ext: 'jpg' };
+    if (msg.photo?.length) photo = { fileId: msg.photo.at(-1).file_id, ext: 'jpg', n: msg.message_id };
     else if (msg.document) {
       const ext = IMAGE_TYPES[msg.document.mime_type];
       if (!ext) return tg.reply(msg, `I can't post a ${msg.document.mime_type || 'file like that'}. Send images as photos (or JPEG/PNG files).`);
-      photo = { fileId: msg.document.file_id, ext };
+      photo = { fileId: msg.document.file_id, ext, n: msg.message_id };
     }
     if (!markdown.trim() && !photo) return tg.reply(msg, "I can only post text and photos for now.");
 
@@ -194,7 +194,7 @@ async function handle(update, env) {
           const current = await read(path);
           const count = (current.match(/^\s+- \/media\//gm) ?? []).length;
           const [, y, m] = existing.match(/^(\d{4})-(\d{2})/);
-          const imgPath = `public/media/${y}/${m}/${existing.replace(/\.md$/, '')}-${count + 1}.${photo.ext}`;
+          const imgPath = `public/media/${y}/${m}/${existing.replace(/\.md$/, '')}-${photo.n ?? count + 1}.${photo.ext}`;
           return {
             message: `post: add photo to ${existing}`,
             id: existing.replace(/\.md$/, ''),
@@ -225,7 +225,7 @@ async function handle(update, env) {
       // An album's caption can arrive with any of its photos: give the rest a moment before asking.
       let body = markdown.trim();
       if (tag && !body) {
-        await new Promise((r) => setTimeout(r, Number(env.ALBUM_WAIT_MS ?? 3000)));
+        await new Promise((r) => setTimeout(r, Number(env.ALBUM_WAIT_MS ?? 15000)));
         body = postInfo((await gh.read(`content/posts/${result.id}.md`, env.GITHUB_BRANCH)) ?? '').body;
       }
       if (!body) reply += `\n\n${CAPTION_ASK}`;
